@@ -100,7 +100,7 @@ Input is validated by DTOs (`whitelist` + `forbidNonWhitelisted`), so unknown fi
 
 ## Realtime (Socket.IO)
 
-The Socket.IO server runs on the API origin (path `/socket.io`). The browser connects with its session cookie; the server checks the cookie and the `Origin` (must equal `WEB_ORIGIN`) in a handshake middleware, so an unauthenticated or foreign-origin client gets `connect_error`. Messages are **written through REST only** (`POST /api/conversations/:id/messages`, limited to 20 per user per minute: 429 beyond that); sockets only join rooms and receive pushes. Constants: `CHAT_EVENTS` in `packages/shared/src/chat.ts`.
+The Socket.IO server runs on the API origin (path `/socket.io`). The browser connects with its session cookie; the server checks the cookie and the `Origin` (must equal `WEB_ORIGIN`) in a handshake middleware, so an unauthenticated or foreign-origin client gets `connect_error`. Messages are **written through REST only** (`POST /api/conversations/:id/messages`, limited to 20 per user per minute: 429 beyond that; **409 once the conversation's order is `COMPLETED`** — the chat is then read-only for everyone, admins included, and `ConversationView.closed` is true); sockets only join rooms and receive pushes. Constants: `CHAT_EVENTS` in `packages/shared/src/chat.ts`.
 
 | Direction | Event | Payload | Notes |
 |---|---|---|---|
