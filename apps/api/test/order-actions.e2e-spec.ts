@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { Role } from '@balitrade/shared';
-import type { ChatMessageView, NotificationsResponse, OrderView } from '@balitrade/shared';
+import type { ChatMessageView, ConversationView, NotificationsResponse, OrderView } from '@balitrade/shared';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
@@ -218,6 +218,26 @@ describe('Order actions: accept, decline, propose a change, cancel (e2e)', () =>
       await act('seller', awaiting.id, 'accept').expect(201);
       expect(((await act('buyer', awaiting.id, 'cancel').expect(201)).body as OrderView).status).toBe('CANCELLED');
     });
+  });
+
+  it('an order that ends by decline or cancel closes its chat for everyone; an open order and the history stay as they were', async () => {
+    const say = (who: Who, order: OrderView) => http(who, 'post', `/api/conversations/${order.conversationId}/messages`).send({ body: 'Still there?' });
+    const closed = async (order: OrderView) => ((await http('buyer', 'get', `/api/conversations/${order.conversationId}`).expect(200)).body as ConversationView).closed;
+
+    const declined = await makeOrder();
+    await say('buyer', declined).expect(201);
+    expect(await closed(declined)).toBe(false);
+    await act('seller', declined.id, 'decline').expect(201);
+    const cancelled = await makeOrder();
+    await act('buyer', cancelled.id, 'cancel').expect(201);
+
+    for (const order of [declined, cancelled]) {
+      expect(await closed(order)).toBe(true);
+      for (const who of ['buyer', 'seller', 'ops'] as const) await say(who, order).expect(409);
+    }
+    // The system message announcing the decline is still written, and earlier messages stay readable.
+    const history = (await http('buyer', 'get', `/api/conversations/${declined.conversationId}/messages`).expect(200)).body as ChatMessageView[];
+    expect(history.map((message) => message.body)).toEqual(expect.arrayContaining(['Still there?', `Seller declined order ${declined.code}.`]));
   });
 
   describe('who may do what', () => {

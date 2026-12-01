@@ -155,9 +155,9 @@ export class ChatService {
 
   async send(user: AuthUser, conversationId: string, body: string): Promise<ChatMessageView> {
     const conversation = await this.findAccessible(user, conversationId);
-    // A finished order's chat is read-only for everyone, admins included; system messages are written elsewhere.
+    // An ended order's chat (completed, cancelled, declined, refunded) is read-only for everyone, admins included; system messages are written elsewhere.
     if (conversation.order && isOrderChatClosed(conversation.order.status)) {
-      throw new ConflictException('This conversation is closed because the order is completed');
+      throw new ConflictException('This conversation is closed because the order has ended');
     }
     this.limiter.consume(user.id);
     const message = await this.prisma.$transaction(async (tx) => {

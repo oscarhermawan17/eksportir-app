@@ -700,7 +700,7 @@
     "yesterday": "Yesterday",
     "scrollToLatest": "Go to the latest message",
     "closedTitle": "This chat is closed",
-    "closedText": "The order is completed, so no new messages can be sent. You can still read the conversation."
+    "closedText": "This order has ended (completed, cancelled or declined), so no new messages can be sent. You can still read the conversation."
   },
   "Notifications": {
     "title": "Notifications",

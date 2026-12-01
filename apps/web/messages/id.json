@@ -700,7 +700,7 @@
     "yesterday": "Kemarin",
     "scrollToLatest": "Ke pesan terbaru",
     "closedTitle": "Chat ini sudah ditutup",
-    "closedText": "Pesanan sudah selesai, jadi tidak bisa mengirim pesan baru. Percakapan tetap bisa dibaca."
+    "closedText": "Pesanan ini sudah berakhir (selesai, dibatalkan, atau ditolak), jadi tidak bisa mengirim pesan baru. Percakapan tetap bisa dibaca."
   },
   "Notifications": {
     "title": "Notifikasi",

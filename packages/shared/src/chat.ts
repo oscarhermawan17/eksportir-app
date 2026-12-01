@@ -14,10 +14,11 @@ export const CHAT_LIMITS = {
 } as const;
 
 /**
- * Order statuses whose chat is closed: nobody writes any more (buyer, seller or admin), so a finished order's
- * conversation does not keep growing. The history stays readable. Product inquiries never close.
+ * Order statuses whose chat is closed: the order has ended (completed, cancelled, declined by the seller, refunded), so
+ * nobody writes any more — buyer, seller or admin — and the conversation does not keep growing. The history stays
+ * readable. Product inquiries never close; a buyer who still wants the goods asks there or places a new order.
  */
-export const CHAT_CLOSED_ORDER_STATUSES = ['COMPLETED'] as const;
+export const CHAT_CLOSED_ORDER_STATUSES = ['COMPLETED', 'CANCELLED', 'DECLINED', 'REFUNDED'] as const;
 
 export const isOrderChatClosed = (status: string): boolean => (CHAT_CLOSED_ORDER_STATUSES as readonly string[]).includes(status);
 
