@@ -118,6 +118,17 @@ Update this block at the end of every task (the `[x]` ticks in `TASKS.md` stay t
 29 of 34 tasks done (T01–T20, T13b, T16b, T16c, T17b, T22, T23, T26, T27 and T28). Open: T21 password reset, T24 backup, T25 end-to-end
 test, T29 seller↔admin chat, T30 switch off `r2.dev`, T31 buyer credit.
 
+**Deployed 2026-12-02: chat fixes — commit `91dab80` is live.** A long chat scrolls inside its panel (the inbox has a fixed height
+on every screen, plus a "go to the latest message" button); messages are grouped Today / Yesterday / date with a time on each, in the
+**reader's device time zone** (`apps/web/src/lib/chat-time.ts`); an ended order (`COMPLETED`, `CANCELLED`, `DECLINED`, `REFUNDED`) closes
+its chat for everyone, admins included (API 409, `ConversationView.closed`). CI run #46763541354 green. Dump first
+(`~/db-backups/balitrade-2026-12-02-pre-chat-fixes.dump`, 150 KB, 25 tables, taken with `sudo -u postgres pg_dump -Fc balitrade` — no
+`DATABASE_URL` needed), no migration, images api `e863ba23` → `ddc5b6d2`, web `a82867fa` → `2f8f3281`. Verified from outside:
+`database: up`; `/id`, `/id/messages`, `/en/messages`, `/id/seller`, `/en/admin` 200; `/api/conversations` 401 without a session; the
+new chat text is in the served page; 7 products. Not opened while logged in on the live site.
+**PowerShell + ssh:** pass the remote command in single quotes and avoid `{{.X}} {{.Y}}` formats with spaces — PowerShell mangles them
+(`docker inspect -f={{.Image}}` works). The owner works on a **Windows 11 desktop PC**; "the laptop" in older notes means the same local machine.
+
 **Deployed 2026-11-26 (fifth deploy of the day): payment accounts managed by the OWNER — commit `b0cae51` is live.** The first
 CI run (#45723285628) failed: CI had no `PAY_*` values, so the new destination check refused every e2e payment (400); the e2e step now
 gets the `.env.example` placeholders, run #45723970140 green. Dump first (`~/db-backups/balitrade-2026-11-26-pre-payment-settings.dump`,
