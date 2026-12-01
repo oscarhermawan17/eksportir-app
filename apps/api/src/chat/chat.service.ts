@@ -1,5 +1,5 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { CHAT_LIMITS, ConversationType, orderCode } from '@balitrade/shared';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { CHAT_LIMITS, ConversationType, isOrderChatClosed, orderCode } from '@balitrade/shared';
 import type { AuthUser, ChatMessageView, ChatRole, ConversationView } from '@balitrade/shared';
 import { Prisma } from '../generated/prisma/client.js';
 import { MediaService } from '../media/media.service.js';
@@ -18,7 +18,7 @@ const conversationInclude = {
   },
   buyer: { select: { id: true, name: true } },
   seller: { select: { id: true, displayName: true, userId: true } },
-  order: { select: { id: true, number: true } },
+  order: { select: { id: true, number: true, status: true } },
   messages: { orderBy: { createdAt: 'desc' }, take: 1 },
 } satisfies Prisma.ConversationInclude;
 
@@ -155,6 +155,10 @@ export class ChatService {
 
   async send(user: AuthUser, conversationId: string, body: string): Promise<ChatMessageView> {
     const conversation = await this.findAccessible(user, conversationId);
+    // A finished order's chat is read-only for everyone, admins included; system messages are written elsewhere.
+    if (conversation.order && isOrderChatClosed(conversation.order.status)) {
+      throw new ConflictException('This conversation is closed because the order is completed');
+    }
     this.limiter.consume(user.id);
     const message = await this.prisma.$transaction(async (tx) => {
       const created = await tx.message.create({
@@ -223,6 +227,7 @@ export class ChatService {
       buyer: row.buyer,
       seller: { id: row.seller.id, displayName: row.seller.displayName },
       order: row.order ? { id: row.order.id, code: orderCode(row.order.number) } : null,
+      closed: row.order ? isOrderChatClosed(row.order.status) : false,
       lastMessage: last ? { body: last.body, senderRole: this.roleOf(last.senderId, row), createdAt: last.createdAt.toISOString() } : null,
       lastMessageAt: row.lastMessageAt?.toISOString() ?? null,
       createdAt: row.createdAt.toISOString(),

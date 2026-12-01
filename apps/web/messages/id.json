@@ -695,7 +695,12 @@
     "adminLine": "{buyer} dengan {seller}",
     "startError": "Tidak dapat membuka chat.",
     "orderTitle": "Pesanan {code}",
-    "viewOrder": "Lihat pesanan"
+    "viewOrder": "Lihat pesanan",
+    "today": "Hari ini",
+    "yesterday": "Kemarin",
+    "scrollToLatest": "Ke pesan terbaru",
+    "closedTitle": "Chat ini sudah ditutup",
+    "closedText": "Pesanan sudah selesai, jadi tidak bisa mengirim pesan baru. Percakapan tetap bisa dibaca."
   },
   "Notifications": {
     "title": "Notifikasi",

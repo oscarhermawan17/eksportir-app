@@ -695,7 +695,12 @@
     "adminLine": "{buyer} with {seller}",
     "startError": "Could not open the chat.",
     "orderTitle": "Order {code}",
-    "viewOrder": "View order"
+    "viewOrder": "View order",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "scrollToLatest": "Go to the latest message",
+    "closedTitle": "This chat is closed",
+    "closedText": "The order is completed, so no new messages can be sent. You can still read the conversation."
   },
   "Notifications": {
     "title": "Notifications",

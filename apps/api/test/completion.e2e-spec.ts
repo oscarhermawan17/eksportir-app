@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { Role } from '@balitrade/shared';
-import type { OrderView } from '@balitrade/shared';
+import type { ChatMessageView, ConversationView, OrderView } from '@balitrade/shared';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
@@ -144,6 +144,25 @@ describe('Completing an order (T20, e2e)', () => {
     for (const who of ['buyer', 'seller'] as const) {
       expect(await prisma.notification.count({ where: { userId: ids[who], subject: `order:${orderId}` } })).toBe(1);
     }
+  });
+
+  it('a completed order closes its chat for everyone; the history stays readable', async () => {
+    const orderId = await orderIn('ARRIVED');
+    const { id: chatId } = await prisma.conversation.findUniqueOrThrow({ where: { orderId }, select: { id: true } });
+    const say = (who: Who, body: string) => request(app.getHttpServer()).post(`/api/conversations/${chatId}/messages`).set('Cookie', cookies.get(who)!).send({ body });
+
+    // Open while the order is still running.
+    await say('buyer', 'All arrived, thank you!').expect(201);
+    expect(((await http('buyer', 'get', `/api/conversations/${chatId}`).expect(200)).body as ConversationView).closed).toBe(false);
+
+    await http('buyer', 'post', `/api/orders/${orderId}/confirm-received`).expect(200);
+    for (const who of ['buyer', 'seller', 'ops', 'owner'] as const) await say(who, 'One more thing…').expect(409);
+    await say('outsider', 'Hello').expect(404);
+    expect(((await http('seller', 'get', `/api/conversations/${chatId}`).expect(200)).body as ConversationView).closed).toBe(true);
+    const history = (await http('buyer', 'get', `/api/conversations/${chatId}/messages`).expect(200)).body as ChatMessageView[];
+    expect(history.map((message) => message.body)).toContain('All arrived, thank you!');
+    // The completion itself is still announced in the chat.
+    expect(await lastMessage(orderId)).toContain('confirmed receiving');
   });
 
   it('the buyer does not learn whether the seller was paid; the seller and admins do', async () => {

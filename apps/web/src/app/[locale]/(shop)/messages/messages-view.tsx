@@ -5,13 +5,14 @@ import { isAdmin } from '@balitrade/shared';
 import { ArrowLeft, ImageOff } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LoginGate } from '@/components/auth/login-gate';
 import { ChatPanel } from '@/components/chat/chat-panel';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/api';
 import { subscribeToInbox } from '@/lib/chat-socket';
+import { daysAgo, viewerTimeZone } from '@/lib/chat-time';
 
 /** Re-read interval with a live socket (safety net) and without one. */
 const REFRESH_LIVE_MS = 60_000;
@@ -83,10 +84,14 @@ function Inbox({ user }: { user: AuthUser }) {
   const subject = (conversation: ConversationView): string =>
     conversation.product?.title ?? (conversation.order ? t('orderTitle', { code: conversation.order.code }) : t('conversation'));
 
+  /** Like the chat itself: the time today, "Yesterday", else the date — in the reader's own time zone. */
+  const timeZone = useMemo(() => viewerTimeZone(), []);
   const formatWhen = (iso: string) => {
     const date = new Date(iso);
-    const sameDay = date.toDateString() === new Date().toDateString();
-    return format.dateTime(date, sameDay ? { timeStyle: 'short' } : { dateStyle: 'medium' });
+    const ago = daysAgo(date, new Date(), timeZone);
+    if (ago === 0) return format.dateTime(date, { timeZone, hour: '2-digit', minute: '2-digit' });
+    if (ago === 1) return t('yesterday');
+    return format.dateTime(date, { timeZone, dateStyle: 'medium' });
   };
 
   return (
@@ -114,8 +119,10 @@ function Inbox({ user }: { user: AuthUser }) {
       ) : conversations.length === 0 ? (
         <p className="mt-6 rounded-card border border-border bg-card px-5 py-10 text-center text-muted">{t('inboxEmpty')}</p>
       ) : (
-        <div className="mt-6 grid gap-4 md:h-[calc(100dvh-14rem)] md:min-h-[28rem] md:grid-cols-[320px_1fr]">
-          <ul className={`${selected ? 'hidden md:block' : ''} space-y-2 overflow-y-auto`} aria-label={t('title')}>
+        // The inbox has a fixed height on every screen, so a long chat scrolls inside its panel instead of stretching the page
+        // (on phones it used to grow with the conversation, leaving only its first messages in view).
+        <div className="mt-6 grid h-[calc(100dvh-15rem)] min-h-[24rem] grid-rows-[minmax(0,1fr)] gap-4 md:h-[calc(100dvh-14rem)] md:min-h-[28rem] md:grid-cols-[320px_1fr]">
+          <ul className={`${selected ? 'hidden md:block' : ''} min-h-0 space-y-2 overflow-y-auto`} aria-label={t('title')}>
             {conversations.map((conversation) => {
               const active = conversation.id === selectedId;
               return (
@@ -154,7 +161,7 @@ function Inbox({ user }: { user: AuthUser }) {
           </ul>
 
           <section
-            className={`${selected ? '' : 'hidden md:flex'} min-h-[28rem] flex-col overflow-hidden rounded-card border border-border bg-card md:min-h-0`}
+            className={`${selected ? 'flex' : 'hidden md:flex'} min-h-0 flex-col overflow-hidden rounded-card border border-border bg-card`}
             aria-label={selected ? counterpart(selected) : t('pickOne')}
           >
             {selected ? (
@@ -178,7 +185,7 @@ function Inbox({ user }: { user: AuthUser }) {
                   ) : null}
                 </header>
                 <div className="min-h-0 flex-1">
-                  <ChatPanel key={selected.id} conversationId={selected.id} />
+                  <ChatPanel key={selected.id} conversationId={selected.id} closed={selected.closed} />
                 </div>
               </>
             ) : (

@@ -695,7 +695,12 @@
     "adminLine": "{buyer} и {seller}",
     "startError": "Не удалось открыть чат.",
     "orderTitle": "Заказ {code}",
-    "viewOrder": "Открыть заказ"
+    "viewOrder": "Открыть заказ",
+    "today": "Сегодня",
+    "yesterday": "Вчера",
+    "scrollToLatest": "К последнему сообщению",
+    "closedTitle": "Этот чат закрыт",
+    "closedText": "Заказ завершён, поэтому новые сообщения отправить нельзя. Переписку по-прежнему можно читать."
   },
   "Notifications": {
     "title": "Уведомления",

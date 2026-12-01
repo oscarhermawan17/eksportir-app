@@ -13,6 +13,14 @@ export const CHAT_LIMITS = {
   messagesPerMinute: 20,
 } as const;
 
+/**
+ * Order statuses whose chat is closed: nobody writes any more (buyer, seller or admin), so a finished order's
+ * conversation does not keep growing. The history stays readable. Product inquiries never close.
+ */
+export const CHAT_CLOSED_ORDER_STATUSES = ['COMPLETED'] as const;
+
+export const isOrderChatClosed = (status: string): boolean => (CHAT_CLOSED_ORDER_STATUSES as readonly string[]).includes(status);
+
 /** Socket.IO events (the API pushes; the browser only joins and leaves rooms, messages are written through REST). */
 export const CHAT_EVENTS = {
   /** Client → server, payload: conversation id; the acknowledgement is a `ChatJoinAck`. */
@@ -51,6 +59,8 @@ export interface ConversationView {
   seller: { id: string; displayName: string };
   /** Set for the chat of an order (then `product` is null). */
   order: { id: string; code: string } | null;
+  /** True once the order is finished (`CHAT_CLOSED_ORDER_STATUSES`): messages can be read but no longer sent. */
+  closed: boolean;
   lastMessage: { body: string; senderRole: ChatRole; createdAt: string } | null;
   lastMessageAt: string | null;
   createdAt: string;
