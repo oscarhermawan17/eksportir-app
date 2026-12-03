@@ -118,6 +118,11 @@ Update this block at the end of every task (the `[x]` ticks in `TASKS.md` stay t
 29 of 34 tasks done (T01–T20, T13b, T16b, T16c, T17b, T22, T23, T26, T27 and T28). Open: T21 password reset, T24 backup, T25 end-to-end
 test, T29 seller↔admin chat, T30 switch off `r2.dev`, T31 buyer credit.
 
+**Deployed 2026-12-03: no search on `/login` and `/register` — commit `181d65e` is live.** On the auth pages the navbar is one row
+at every width (logo · language · one auth button). CI run #47091709070 green, dump `~/db-backups/balitrade-2026-12-03-pre-auth-navbar.dump`
+(150 KB), no migration, images api `ddc5b6d2` → `9741704e`, web `2f8f3281` → `13f32945`. Verified from outside at 320px: `/ru/login` and
+`/id/register` header 65px with no search and no overflow, the shop `/id` keeps its two-row header with search; `database: up`.
+
 **Deployed 2026-12-02: chat fixes — commit `91dab80` is live.** A long chat scrolls inside its panel (the inbox has a fixed height
 on every screen, plus a "go to the latest message" button); messages are grouped Today / Yesterday / date with a time on each, in the
 **reader's device time zone** (`apps/web/src/lib/chat-time.ts`); an ended order (`COMPLETED`, `CANCELLED`, `DECLINED`, `REFUNDED`) closes
