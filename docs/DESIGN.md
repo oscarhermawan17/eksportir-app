@@ -110,6 +110,9 @@ Hal yang sengaja tidak direvisi di Stitch dan harus dibereskan saat implementasi
   dan **cukup satu kalau dua tidak muat**. Keduanya berdampingan menyisakan kolom cari 120px (Rusia, 375px) dan 65px (Rusia, 320px) — ikon
   saja. Jadi di ponsel: "Masuk" di toko, "Daftar" saat di halaman masuk, "Masuk" saat di halaman daftar. Desktop tetap dua tombol, dikurangi
   halaman yang sedang dibuka. Tombol yang tinggal sendirian digambar solid, karena ia satu-satunya aksi di sana.
+- **Di `/login` dan `/register` navbar tanpa pencarian (2026-12-03):** orang yang sedang masuk atau mendaftar tidak sedang mencari produk,
+  jadi kolom cari hilang dan bar jadi **satu baris di semua lebar**: logo · bahasa · satu tombol ke halaman auth lainnya. Di 320px
+  "Регистрация" baru muat setelah jarak antar elemen jadi `gap-2` di ponsel dan panah ▾ language switcher disembunyikan di bawah 360px.
 - **Kartu produk (2026-11-14):** badge tipe duduk di **sudut kanan atas foto** (pil putih bertulisan teal/terakota + bayangan tipis — latar
   bertinta tertelan oleh gambar), lalu badan kartu berisi **judul → harga → ketersediaan → nama toko**, nama toko di dasar dan dipisah garis.
   Badge sengaja **di luar** tautan gambar: tautan itu `aria-hidden` dan dilewati Tab, jadi badge di dalamnya tidak akan pernah dibacakan.
