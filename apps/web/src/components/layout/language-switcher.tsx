@@ -70,7 +70,8 @@ export function LanguageSwitcher({ openUp = false }: { openUp?: boolean }) {
       >
         <Globe className="h-4 w-4" aria-hidden="true" />
         <span className="text-text">{current.toUpperCase()}</span>
-        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+        {/* Dropped below 360px: on /ru/login the bar needs those 20px for "Регистрация"; the globe still reads as a menu. */}
+        <ChevronDown className="hidden h-3.5 w-3.5 min-[360px]:block" aria-hidden="true" />
       </button>
       {open ? (
         <ul
