@@ -11,17 +11,43 @@ managed service) is in `docs/ARCHITECTURE.md` §8 and `docs/DECISIONS.md`. This 
 ## 1. Reaching the server
 
 ```bash
-ssh ubuntu@43.133.155.17
+ssh vps
 ```
 
-Key-based, no password: the owner's `~/.ssh/id_ed25519` is in the server's `authorized_keys`. An assistant
-working from the owner's machine can use the same key — it needs nothing else and no password anywhere.
+**SSH is reachable only through Tailscale, on port 28422, with a key (since 2026-12-26).** Port 22 is closed, and
+password and `root` logins over SSH are off. `ssh ubuntu@43.133.155.17` no longer works — it times out. Two things are
+needed: Tailscale connected to the owner's tailnet, and that machine's own key in the server's `authorized_keys`.
+
+`vps` is an alias in `~/.ssh/config`; `pnpm db:pull` uses the name `balitrade` for the same server. On a machine that
+does not have them yet:
+
+```
+Host vps balitrade
+    HostName 100.84.213.5
+    Port 28422
+    User ubuntu
+    IdentityFile ~/.ssh/<this machine's key>
+    IdentitiesOnly yes
+```
+
+Older `balitrade` and `balitrade-db` entries that still point at `43.133.155.17` (the owner's Windows laptop) need the
+`HostName` and `Port` above.
+
+An assistant working from the owner's machine can use the same alias, once the key is unlocked in the SSH agent.
+
+- `ssh vps` times out → Tailscale is off, on this machine or on the server.
+- `Permission denied (publickey)` → the key is locked or not registered on the server.
+- Tailscale itself is broken → log in as `ubuntu` through **Web Console** in the VPS provider's panel. It does not use SSH.
+
+The server side is `/etc/ssh/sshd_config.d/00-key-only.conf`, `01-ports.conf`, and a ufw rule for `28422` on
+`tailscale0`. **Do not reopen port 22** to work around a login problem.
 
 | | |
 |---|---|
-| Host | `43.133.155.17`, Singapore, Ubuntu 24.04, 4 GB RAM, 2 vCPU, swap on |
+| Host | public `43.133.155.17` (web only), Tailscale `100.84.213.5` (SSH), Singapore, Ubuntu 24.04, 4 GB RAM, 2 vCPU, swap on |
 | User | `ubuntu` (passwordless `sudo`) |
-| Open to the internet | 22, 80, 443 only (ufw) |
+| Open to the internet | 80, 443 only (ufw) |
+| Open to Tailscale only | 28422 (SSH) |
 
 **Home ISPs in Indonesia block outbound port 5432**, so the owner's laptop cannot reach a remote PostgreSQL
 directly. This never blocks real work:
@@ -34,7 +60,7 @@ directly. This never blocks real work:
 ```bash
 # only if you really need the VPS database from the laptop; pick a free local port (5433 and 5434 are in use
 # on the owner's Windows laptop: another project's container, and the `balitrade-db` alias in ~/.ssh/config)
-ssh -N -L 5434:localhost:5432 ubuntu@43.133.155.17
+ssh -N -L 5434:localhost:5432 vps
 ```
 
 While that tunnel is open, point `DATABASE_URL` in `apps/api/.env` at that port — **and put it back
@@ -101,7 +127,7 @@ mkdir -p /tmp/mig && cp apps/api/prisma/schema.prisma /tmp/mig/ && cp -R apps/ap
 #      import { defineConfig, env } from 'prisma/config';
 #      export default defineConfig({ schema: 'schema.prisma', migrations: { path: 'migrations' },
 #                                    datasource: { url: env('DATABASE_URL') } });
-scp -r /tmp/mig/. ubuntu@43.133.155.17:/home/ubuntu/migrate-tmp/
+scp -r /tmp/mig/. vps:/home/ubuntu/migrate-tmp/
 
 # 2. on the VPS
 DB=$(grep -m1 "^DATABASE_URL=" /home/ubuntu/balitrade/.env | cut -d= -f2-)
@@ -244,7 +270,7 @@ three are needed:
 Reading the data:
 
 ```bash
-ssh ubuntu@43.133.155.17 "sudo -u postgres psql -d balitrade"
+ssh vps "sudo -u postgres psql -d balitrade"
 ```
 
 ## 6. Secrets

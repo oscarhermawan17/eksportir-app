@@ -405,10 +405,10 @@ dialog; see the hidden-page gotcha below and `docs/DECISIONS.md`).
   shared R2 bucket and the shared database both have to be split.
 - **The testing environment is live: https://projectbali.my.id (2026-11-11).** `docs/DEPLOY.md` is the operations
   manual — how to reach the server, what runs where, how to deploy, certificates, the database, secrets, GitHub.
-  **Read it before touching the VPS.** In short: `ssh ubuntu@43.133.155.17` works with the owner's own key, no
-  password anywhere; CI builds images and **the owner deploys by hand** (`docker compose pull && up` in
+  **Read it before touching the VPS.** In short: `ssh vps` (Tailscale must be on, port 28422, key only; port 22 is
+  closed since 2026-12-26); CI builds images and **the owner deploys by hand** (`docker compose pull && up` in
   `/home/ubuntu/balitrade`); nothing reaches the VPS automatically.
-- **The VPS is real and reachable (2026-11-11):** `ubuntu@43.133.155.17` (Singapore, Ubuntu 24.04, 4 GB, 2 vCPU, swap already on), key-based SSH.
+- **The VPS is real and reachable (2026-11-11):** public IP `43.133.155.17` (Singapore, Ubuntu 24.04, 4 GB, 2 vCPU, swap already on), SSH through Tailscale only.
   Layout: `/home/ubuntu/infra` shared nginx owning 80/443 with one file per project in `conf.d/` · `/home/ubuntu/project` the owner's other
   API · `/home/ubuntu/balitrade` this app. All on a shared Docker network `edge`. PostgreSQL 16 native on the host (dev uses 18; nothing in
   the schema depends on the difference), database `balitrade` already migrated through T17 and seeded. Testing domains: `projectbali.my.id`

@@ -11,7 +11,7 @@
 //      not have yet are applied on top.
 //
 // The SSH host defaults to the `balitrade` alias from ~/.ssh/config; set BALITRADE_SSH_HOST to use another one
-// (e.g. `ubuntu@43.133.155.17`). Pass --yes to skip the confirmation.
+// (e.g. `vps`; docs/DEPLOY.md section 1). Pass --yes to skip the confirmation.
 import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, openSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';

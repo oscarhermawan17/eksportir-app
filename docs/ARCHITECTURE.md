@@ -228,7 +228,7 @@ Setiap perubahan status → notifikasi in-app ke pihak terkait + pesan sistem di
   (4) Free tier menidurkan project setelah ±1 minggu nganggur dan praktis tanpa backup yang bisa di-restore sendiri.
 - **Banyak ISP rumah di Indonesia memblokir port keluar 5432** (dipastikan 2026-11-10; lewat Telkomsel seluler bisa). Ini tidak
   menyentuh alur kerja yang sesungguhnya: pengembangan lokal memakai Postgres Docker di laptop, migrasi produksi dijalankan **dari VPS**,
-  dan untuk mengintip data produksi pakai `ssh` lalu `psql` di sana (port 22, tidak diblokir). Laptop tidak pernah perlu menyambung
+  dan untuk mengintip data produksi pakai `ssh` lalu `psql` di sana (`ssh vps`, lewat Tailscale). Laptop tidak pernah perlu menyambung
   langsung ke database produksi.
 - `docs/DEPLOY.md`: langkah setup VPS → deploy → pindah domain.
 
